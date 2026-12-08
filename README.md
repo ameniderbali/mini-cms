@@ -20,4 +20,7 @@
 
 ## Session 13
 
-<!-- Captures à ajouter : liste JSON /api/posts, détail /api/posts/{post}, exemples 403/404/422 -->
+![alt text](image-21.png)
+![alt text](image-22.png)
+![alt text](image-23.png)
+![alt text](image-24.png)
