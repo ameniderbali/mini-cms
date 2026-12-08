@@ -1,12 +1,23 @@
-## État actuel (tag lab-06b)
+## État actuel (tag lab-07)
 
-- Middleware `admin` (`App\Http\Middleware\EnsureUserIsAdmin`) sur tout `/admin` : un auteur reçoit 403 « Réservé aux administrateurs. ».
-- Gate `manage-tags`, comme `manage-categories` : contrôleur, Form Requests et menu.
-- Brouillons protégés : `PostPolicy::view` et le scope `visibleTo` ; un brouillon n'est visible que par son auteur et les administrateurs.
-- Tests d'autorisation : `AdminAccessTest` (7 tests) et `PostVisibilityTest` (5 tests), en plus des fichiers de la session 11.
-- Comparaison écrite avec le starter kit Livewire (section ci-dessous).
-### Session 12
+- API JSON en lecture seule (pas d'authentification sur ces endpoints).
+- Endpoints : `GET /api/posts` (liste paginée des articles publiés) et `GET /api/posts/{post}` (détail d'un article publié).
+- Réponses formatées via API Resources (`PostResource`, `CategoryResource`) avec chargement anticipé (`user`, `category`, `tags`).
+- Erreurs JSON cohérentes : 403 sur brouillon non autorisé, 404 sur article introuvable, 422 en français sur validation (`per_page`).
 
-![Page 403 « Réservé aux administrateurs. » pour un compte auteur sur /admin/tags](![alt text](image-19.png))
+## Routes disponibles
 
-![Barre de navigation d'un compte auteur, sans les liens Catégories et Tags](![alt text](image-20.png))
+- `GET /` : page d'accueil
+- `GET /posts/{post:slug}` : détail d'un article
+- `GET /admin/posts` : liste admin des articles
+- `GET /admin/posts/create` : création d'article
+- `POST /admin/posts` : enregistrement d'article
+- `GET /admin/posts/{post}/edit` : édition d'article
+- `PUT /admin/posts/{post}` : mise à jour d'article
+- `DELETE /admin/posts/{post}` : suppression d'article
+- `GET /api/posts` (`api.posts.index`, `Api\PostController@index`)
+- `GET /api/posts/{post}` (`api.posts.show`, `Api\PostController@show`)
+
+## Session 13
+
+<!-- Captures à ajouter : liste JSON /api/posts, détail /api/posts/{post}, exemples 403/404/422 -->
