@@ -1,11 +1,52 @@
-## État actuel (tag lab-08)
+# Mini-CMS
 
-- GET /api/categories et GET /api/categories/{category}, avec le nombre d'articles publiés de chaque catégorie.
-- GET /api/posts?category=<slug>&tag=<slug> : filtres par catégorie et par tag, comparaison exacte, slug inconnu refusé (422).
-- POST /api/login renvoie un jeton Sanctum ; POST /api/logout le révoque.
-- POST, PUT/PATCH et DELETE /api/posts protégés par auth:sanctum, avec les mêmes Form Requests et la même PostPolicy que le site (401, 403 et 422 en JSON).
-- Tests Pest ApiReadTest et ApiWriteTest.
+## Description
+Mini-CMS Laravel permettant de gérer des articles (posts) avec catégories et tags, une interface web d'administration, et une API JSON publique/protégée par jeton Sanctum.
 
+## Fonctionnalités
+- Gestion des articles (création, édition, suppression, publication/brouillon) avec catégories et tags.
+- Interface web admin (authentification, autorisations par Policy/Gate, rôles admin/auteur).
+- API JSON en lecture : posts, catégories, tags (avec `posts_count` sur catégories/tags).
+- Filtres API sur les posts : `?category=<slug>`, `?tag=<slug>`, `?per_page=`.
+- Authentification API par jeton Sanctum (`/api/login`, `/api/logout`).
+- Écritures API protégées (`POST/PUT/PATCH/DELETE /api/posts`) avec les mêmes Form Requests et `PostPolicy` que le site.
+- Gestion d'erreurs JSON cohérente (401, 403, 404, 422).
+
+## Installation
+
+### Bash
+```bash
+composer install
+npm install
+npm run build
+cp .env.example .env
+php artisan key:generate
+php artisan migrate:fresh --seed
+php artisan test
+composer run dev
+```
+
+### PowerShell
+```powershell
+composer install
+npm install
+npm run build
+copy .env.example .env
+php artisan key:generate
+php artisan migrate:fresh --seed
+php artisan test
+composer run dev
+```
+
+## Comptes de test
+Comptes créés par le seeder (`DatabaseSeeder`) — mot de passe : `password` :
+- Admin : `test@example.com` / `password` (nom : `Test User`, rôle admin)
+- 2 utilisateurs auteurs générés par la factory (`User::factory(2)->create()`), mot de passe : `password` (emails générés aléatoirement).
+
+## API
+
+### Endpoints
+Endpoints issus de `php artisan route:list --path=api` :
 ## Routes disponibles
 
 - `GET /` : page d'accueil
@@ -25,8 +66,28 @@
 - `POST /api/posts` (`api.posts.store`, `Api\PostController@store`)
 - `PUT/PATCH /api/posts/{post}` (`api.posts.update`, `Api\PostController@update`)
 - `DELETE /api/posts/{post}` (`api.posts.destroy`, `Api\PostController@destroy`)
+- `GET /api/tags` (`api.tags.index`, `Api\\TagController@index`)
+- `GET /api/tags/{tag}` (`api.tags.show`, `Api\\TagController@show`)
 
-## Session 13
+### Authentification par jeton
+L'API utilise Laravel Sanctum en mode jeton personnel (Bearer token).
+- `POST /api/login` avec `email` et `password` retourne un jeton (`token`, `token_type: Bearer`).
+- Les routes protégées (`/api/logout`, écritures posts) exigent l'en-tête `Authorization: Bearer <token>`.
+- `POST /api/logout` révoque le jeton courant.
+
+### Codes d'erreur
+- `401` : non authentifié (jeton absent/invalide/révoqué) — ex. `{"message":"Unauthenticated."}`
+- `403` : authentifié mais non autorisé (Policy/Gate).
+- `404` : ressource introuvable (JSON).
+- `422` : validation échouée (messages en français, structure `message` + `errors`).
+
+### Exemple curl.exe
+```bash
+curl.exe -X POST -H "Accept: application/json" -H "Authorization: Bearer VOTRE_JETON" http://localhost:8000/api/logout
+```
+
+## Captures d'écran
+### Session 13
 
 ![alt text](image-21.png)
 ![alt text](image-22.png)
@@ -36,6 +97,19 @@
 
 ### Session 14
 
-![Postman : POST /api/posts avec un jeton Bearer, onglet Body, réponse 201 Created](![alt text](image-25.png)/![alt text](image-26.png))
+![Postman : POST /api/posts avec un jeton Bearer, onglet Body, réponse 201 Created](image-25.png)
 
-![Postman : PUT sur l'article d'un autre auteur, réponse 403](![alt text](image-27.png))
+![Postman : session 14 capture complémentaire](image-26.png)
+
+![Postman : PUT sur l'article d'un autre auteur, réponse 403](image-27.png)
+
+## Choix d'architecture
+
+### Pourquoi les écritures de l'API passent par PostPolicy
+A rédiger par l'étudiant
+
+### Pourquoi preventLazyLoading est activé
+A rédiger par l'étudiant
+
+### Pourquoi l'API utilise des jetons et non la session
+A rédiger par l'étudiant
