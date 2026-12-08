@@ -13,6 +13,7 @@ class PostController extends Controller
     {
         return PostResource::collection(
             Post::published()
+                ->with('user', 'category')
                 ->latest('id')
                 ->paginate(5)
         );
