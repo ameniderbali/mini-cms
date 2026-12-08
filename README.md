@@ -36,6 +36,6 @@
 
 ### Session 14
 
-![Postman : POST /api/posts avec un jeton Bearer, onglet Body, réponse 201 Created](screenshots/s14-postman-201.png)
+![Postman : POST /api/posts avec un jeton Bearer, onglet Body, réponse 201 Created](![alt text](image-25.png)/![alt text](image-26.png))
 
-![Postman : PUT sur l'article d'un autre auteur, réponse 403](screenshots/s14-postman-403.png)
+![Postman : PUT sur l'article d'un autre auteur, réponse 403](![alt text](image-27.png))
