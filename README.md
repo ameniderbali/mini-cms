@@ -113,3 +113,15 @@ A rédiger par l'étudiant
 
 ### Pourquoi l'API utilise des jetons et non la session
 A rédiger par l'étudiant
+### session15:
+. Pourquoi les écritures de l'API passent par PostPolicy
+
+Une seule règle décide qui peut modifier ou supprimer un article, pour le site comme pour l'API. Si la règle change, les deux changent ensemble, et l'API ne peut pas devenir un raccourci qui contourne les droits du site.
+
+2. Pourquoi preventLazyLoading est activé
+
+Quand une relation est lue dans une boucle sans chargement anticipé (with()), Laravel fait une requête SQL par élément : c'est le problème N+1. En développement, cette option transforme ce problème silencieux en erreur visible. Elle est désactivée en production pour ne pas casser le site.
+
+3. Pourquoi l'API utilise des jetons et non la session
+
+Le groupe api n'a ni session ni cookie. Un client qui n'est pas un navigateur (application mobile, script, Postman) envoie donc un jeton à chaque requête, dans l'en-tête Authorization: Bearer. Chaque appareil a son jeton, et on peut en révoquer un sans toucher aux autres.
