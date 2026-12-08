@@ -22,6 +22,8 @@ class PostResource extends JsonResource
             'published_at' => $this->published_at?->toIso8601String(),
             'author' => $this->whenLoaded('user', fn () => $this->user->name),
             'category' => new CategoryResource($this->whenLoaded('category')),
+            'tags' => $this->whenLoaded('tags', fn () => $this->tags->pluck('name')->values()),
+            'body' => $this->when($request->routeIs('api.posts.show'), $this->body),
             'url' => route('posts.show', $this->resource),
         ];
     }

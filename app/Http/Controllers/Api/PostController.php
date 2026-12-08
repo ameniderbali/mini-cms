@@ -17,7 +17,7 @@ class PostController extends Controller
 
         return PostResource::collection(
             Post::published()
-                ->with('user', 'category')
+                ->with('user', 'category', 'tags')
                 ->latest('id')
                 ->paginate($perPage)
                 ->withQueryString()
@@ -28,6 +28,6 @@ class PostController extends Controller
     {
         Gate::authorize('view', $post);
 
-        return new PostResource($post->load('user', 'category'));
+        return new PostResource($post->load('user', 'category', 'tags'));
     }
 }
