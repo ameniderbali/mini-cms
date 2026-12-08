@@ -6,6 +6,7 @@ use App\Http\Controllers\Controller;
 use App\Http\Requests\Api\IndexPostRequest;
 use App\Http\Resources\PostResource;
 use App\Models\Post;
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Http\Resources\Json\AnonymousResourceCollection;
 use Illuminate\Support\Facades\Gate;
 
@@ -18,6 +19,8 @@ class PostController extends Controller
         return PostResource::collection(
             Post::published()
                 ->with('user', 'category', 'tags')
+                ->when($request->validated('category'), fn (Builder $q, string $slug) => $q->whereRelation('category', 'slug', $slug))
+                ->when($request->validated('tag'), fn (Builder $q, string $slug) => $q->whereRelation('tags', 'slug', $slug))
                 ->latest('id')
                 ->paginate($perPage)
                 ->withQueryString()
