@@ -1,92 +1,127 @@
-# api-location-materiel
+# Mini-CMS
 
 ## Description
-API REST Laravel pour la gestion de location de matériel de camping et de sport. Elle permet de consulter les familles de matériel et les matériels disponibles, de filtrer les matériels par famille, et de gérer les matériels via des endpoints protégés par jeton Sanctum. Les utilisateurs authentifiés peuvent créer des matériels, tandis que la modification et la suppression sont réservées au propriétaire du matériel.
+Mini-CMS Laravel permettant de gérer des articles (posts) avec catégories et tags, une interface web d'administration, et une API JSON publique/protégée par jeton Sanctum.
 
-## Les quatre rôles
-| Rôle | Modèle | Description |
-| --- | --- | --- |
-| Propriétaire (owner) | `User` | Utilisateur authentifié qui possède des matériels et peut créer/modifier/supprimer ses propres matériels. |
-| Ressource principale | `Materiel` | Matériel louable (nom, description, prix par jour, quantité, date d'achat, disponibilité), rattaché à un utilisateur et à une famille. |
-| Ressource parente | `Famille` | Catégorie de matériel (nom, slug). Lecture seule dans l'API. |
-| Étiquette | `Activite` | Activité associée aux matériels (nom, slug), relation N:N avec `Materiel`. |
+## Fonctionnalités
+- Gestion des articles (création, édition, suppression, publication/brouillon) avec catégories et tags.
+- Interface web admin (authentification, autorisations par Policy/Gate, rôles admin/auteur).
+- API JSON en lecture : posts, catégories, tags (avec `posts_count` sur catégories/tags).
+- Filtres API sur les posts : `?category=<slug>`, `?tag=<slug>`, `?per_page=`.
+- Authentification API par jeton Sanctum (`/api/login`, `/api/logout`).
+- Écritures API protégées (`POST/PUT/PATCH/DELETE /api/posts`) avec les mêmes Form Requests et `PostPolicy` que le site.
+- Gestion d'erreurs JSON cohérente (401, 403, 404, 422).
 
 ## Installation
 
 ### Bash
 ```bash
 composer install
+npm install
+npm run build
 cp .env.example .env
 php artisan key:generate
 php artisan migrate:fresh --seed
 php artisan test
-php artisan serve
+composer run dev
 ```
 
 ### PowerShell
 ```powershell
 composer install
+npm install
+npm run build
 copy .env.example .env
 php artisan key:generate
 php artisan migrate:fresh --seed
 php artisan test
-php artisan serve
+composer run dev
 ```
 
 ## Comptes de test
-Comptes créés par `DatabaseSeeder` (mot de passe : `password`) :
-- `test@example.com` / `password` (Test User)
-- `second@example.com` / `password` (Second User)
+Comptes créés par le seeder (`DatabaseSeeder`) — mot de passe : `password` :
+- Admin : `test@example.com` / `password` (nom : `Test User`, rôle admin)
+- 2 utilisateurs auteurs générés par la factory (`User::factory(2)->create()`), mot de passe : `password` (emails générés aléatoirement).
 
-## Endpoints
-| Méthode | URI | Nom | Action | Auth |
-| --- | --- | --- | --- | --- |
-| GET | `/api/familles` | `api.familles.index` | Liste des familles | Non |
-| GET | `/api/familles/{famille}` | `api.familles.show` | Détail d'une famille | Non |
-| POST | `/api/login` | `api.login` | Connexion, émission d'un jeton | Non |
-| POST | `/api/logout` | `api.logout` | Déconnexion, révocation du jeton courant | Oui (Sanctum) |
-| GET | `/api/materiels` | `api.materiels.index` | Liste paginée des matériels (`?famille=<slug>`, `?per_page=`) | Non |
-| POST | `/api/materiels` | `api.materiels.store` | Création d'un matériel | Oui (Sanctum) |
-| GET | `/api/materiels/{materiel}` | `api.materiels.show` | Détail d'un matériel | Non |
-| PUT/PATCH | `/api/materiels/{materiel}` | `api.materiels.update` | Modification d'un matériel (propriétaire) | Oui (Sanctum) |
-| DELETE | `/api/materiels/{materiel}` | `api.materiels.destroy` | Suppression d'un matériel (propriétaire) | Oui (Sanctum) |
-| GET | `/api/user` | — | Utilisateur authentifié courant | Oui (Sanctum) |
+## API
 
-## Authentification par jeton
-L'API utilise Laravel Sanctum avec des jetons personnels (Bearer token).
-- `POST /api/login` avec `email` et `password` retourne un JSON contenant `token` (jeton en clair) et `token_type` (`Bearer`).
-- Les routes protégées doivent envoyer l'en-tête `Authorization: Bearer <token>` et `Accept: application/json`.
+### Endpoints
+Endpoints issus de `php artisan route:list --path=api` :
+## Routes disponibles
+
+- `GET /` : page d'accueil
+- `GET /posts/{post:slug}` : détail d'un article
+- `GET /admin/posts` : liste admin des articles
+- `GET /admin/posts/create` : création d'article
+- `POST /admin/posts` : enregistrement d'article
+- `GET /admin/posts/{post}/edit` : édition d'article
+- `PUT /admin/posts/{post}` : mise à jour d'article
+- `DELETE /admin/posts/{post}` : suppression d'article
+- `GET /api/posts` (`api.posts.index`, `Api\PostController@index`)
+- `GET /api/posts/{post}` (`api.posts.show`, `Api\PostController@show`)
+- `GET /api/categories` (`api.categories.index`, `Api\CategoryController@index`)
+- `GET /api/categories/{category}` (`api.categories.show`, `Api\CategoryController@show`)
+- `POST /api/login` (`api.login`, `Api\AuthController@login`)
+- `POST /api/logout` (`api.logout`, `Api\AuthController@logout`)
+- `POST /api/posts` (`api.posts.store`, `Api\PostController@store`)
+- `PUT/PATCH /api/posts/{post}` (`api.posts.update`, `Api\PostController@update`)
+- `DELETE /api/posts/{post}` (`api.posts.destroy`, `Api\PostController@destroy`)
+- `GET /api/tags` (`api.tags.index`, `Api\\TagController@index`)
+- `GET /api/tags/{tag}` (`api.tags.show`, `Api\\TagController@show`)
+
+### Authentification par jeton
+L'API utilise Laravel Sanctum en mode jeton personnel (Bearer token).
+- `POST /api/login` avec `email` et `password` retourne un jeton (`token`, `token_type: Bearer`).
+- Les routes protégées (`/api/logout`, écritures posts) exigent l'en-tête `Authorization: Bearer <token>`.
 - `POST /api/logout` révoque le jeton courant.
 
-## Codes d'erreur
-- `401` : non authentifié (jeton absent, invalide ou révoqué). Exemple : `{"message":"Unauthenticated."}`
-- `403` : authentifié mais non autorisé (Policy). Exemple : `{"message":"This action is unauthorized."}`
-- `404` : ressource introuvable. Exemple : `{"message":"No query results for model [App\\Models\\Materiel] 999999"}`
-- `422` : validation échouée. Exemple : `{"message":"...","errors":{"champ":["..."]}}` (messages en français).
+### Codes d'erreur
+- `401` : non authentifié (jeton absent/invalide/révoqué) — ex. `{"message":"Unauthenticated."}`
+- `403` : authentifié mais non autorisé (Policy/Gate).
+- `404` : ressource introuvable (JSON).
+- `422` : validation échouée (messages en français, structure `message` + `errors`).
 
-## Exemple curl.exe
+### Exemple curl.exe
 ```bash
-curl.exe -X POST http://localhost:8000/api/materiels ^
-  -H "Accept: application/json" ^
-  -H "Authorization: Bearer VOTRE_JETON" ^
-  -H "Content-Type: application/json" ^
-  -d "{\"famille_id\":1,\"nom\":\"Tente 2 places\",\"description\":\"Tente légère\",\"prix_par_jour\":15,\"quantite\":3,\"date_achat\":\"2026-05-10\",\"disponible\":true,\"activites\":[1]}"
+curl.exe -X POST -H "Accept: application/json" -H "Authorization: Bearer VOTRE_JETON" http://localhost:8000/api/logout
 ```
 
-## Collection Postman
-Une collection Postman (export v2.1) peut être placée dans `docs/postman/`. Elle utilise les variables `base_url` et `token` (la variable `token` doit rester vide avant export).
-![alt text](<Capture d'écran 2026-12-09 082157.png>) ![alt text](<Capture d'écran 2026-12-09 083005.png>) ![alt text](<Capture d'écran 2026-12-09 083055.png>) ![alt text](<Capture d'écran 2026-12-09 083147.png>) ![alt text](<Capture d'écran 2026-12-09 083348.png>) ![alt text](<Capture d'écran 2026-12-09 083555.png>) ![alt text](<Capture d'écran 2026-12-09 083847.png>) ![alt text](<Capture d'écran 2026-12-09 084031.png>) ![alt text](<Capture d'écran 2026-12-09 084133.png>) ![alt text](<Capture d'écran 2026-12-09 084215.png>) ![alt text](<Capture d'écran 2026-12-09 084356.png>)
+## Captures d'écran
+### Session 13
+
+![alt text](image-21.png)
+![alt text](image-22.png)
+![alt text](image-23.png)
+![alt text](image-24.png)
+
+
+### Session 14
+
+![Postman : POST /api/posts avec un jeton Bearer, onglet Body, réponse 201 Created](image-25.png)
+
+![Postman : session 14 capture complémentaire](image-26.png)
+
+![Postman : PUT sur l'article d'un autre auteur, réponse 403](image-27.png)
 
 ## Choix d'architecture
 
-### Pourquoi la ressource principale appartient-elle à l'utilisateur, et que protège la Policy ?
+### Pourquoi les écritures de l'API passent par PostPolicy
+A rédiger par l'étudiant
 
-Chaque <Main> est créée par un utilisateur et garde son user_id. Cela permet de savoir à qui appartient chaque enregistrement. À la création, l'API prend l'utilisateur du jeton et jamais un user_id envoyé par le client, donc personne ne peut créer au nom d'un autre. La <Main>Policy protège les écritures : seul le propriétaire peut modifier ou supprimer sa <Main>. Un autre utilisateur, même connecté avec un jeton valide, reçoit un 403. La règle est écrite une seule fois dans la Policy, et le contrôleur et la Form Request l'appellen
-### À quel besoin réel d'un utilisateur de l'API répond le filtre ?
+### Pourquoi preventLazyLoading est activé
+A rédiger par l'étudiant
 
-Une application cliente (site, application mobile) veut afficher seulement les articles d'un thème, par exemple tous les articles « Blade ». Sans filtre, elle devrait télécharger tous les articles puis trier de son côté, ce qui est lent et coûteux. Avec ?tag=blade, le serveur renvoie directement la bonne liste, paginée, et refuse avec un 422 un tag qui n'existe pas.
+### Pourquoi l'API utilise des jetons et non la session
+A rédiger par l'étudiant
+### session15:
+. Pourquoi les écritures de l'API passent par PostPolicy
 
-### Quelle requête produirait un problème N+1 sans with(), et comment l'avez-vous évité ?
+Une seule règle décide qui peut modifier ou supprimer un article, pour le site comme pour l'API. Si la règle change, les deux changent ensemble, et l'API ne peut pas devenir un raccourci qui contourne les droits du site.
 
-GET /api/posts : pour chaque article, PostResource lit l'auteur, la catégorie et les tags. Sans with(), Laravel ferait 1 requête pour la liste, puis 3 requêtes de plus par article (1 + 3N). Je l'ai évité en chargeant les relations dans le contrôleur avec with('user', 'category', 'tags'), et la Resource les lit avec whenLoaded. preventLazyLoading lève une erreur si j'en oublie une. Pour les tags, withCount compte les articles en une seule requêtee.
-withCount compte les articles en une seule requêtee.
+2. Pourquoi preventLazyLoading est activé
+
+Quand une relation est lue dans une boucle sans chargement anticipé (with()), Laravel fait une requête SQL par élément : c'est le problème N+1. En développement, cette option transforme ce problème silencieux en erreur visible. Elle est désactivée en production pour ne pas casser le site.
+
+3. Pourquoi l'API utilise des jetons et non la session
+
+Le groupe api n'a ni session ni cookie. Un client qui n'est pas un navigateur (application mobile, script, Postman) envoie donc un jeton à chaque requête, dans l'en-tête Authorization: Bearer. Chaque appareil a son jeton, et on peut en révoquer un sans toucher aux autres.
